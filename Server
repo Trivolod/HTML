@@ -1,0 +1,47 @@
+import http from 'http';
+import fs from 'fs';
+import path from 'path';
+
+const filePath = path.resolve('counter.txt');
+
+function getCounter() {
+    try {
+
+        if (fs.existsSync(filePath)) {
+            const data = fs.readFileSync(filePath, 'utf8').trim();
+            return data ? parseInt(data, 10) : 0;
+        }
+    } catch (err) {
+        console.error('Ошибка чтения файла:', err);
+    }
+    return 0;
+}
+
+function saveCounter(count) {
+    try {
+        fs.writeFileSync(filePath, count.toString(), 'utf8');
+    } catch (err) {
+        console.error('Ошибка записи в файл:', err);
+    }
+}
+
+const server = http.createServer((req, res) => {
+
+    if (req.url === '/favicon.ico') {
+        res.writeHead(204);
+        res.end();
+        return;
+    }
+
+    let currentCount = getCounter();
+    currentCount += 1;
+    saveCounter(currentCount);
+
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end(`<h1>You joined server</h1><p>Count of visits: <b>${currentCount}</b></p>`);
+});
+
+const PORT = 3000;
+server.listen(PORT, () => {
+    console.log(`The server is running! Open your browser and go to the address: https://02x8ts50-${PORT}.euw.devtunnels.ms`);
+});
